@@ -31,7 +31,7 @@ export async function GET(req: Request) {
     return NextResponse.json(cached.data);
   }
 
-  const res = await fetch(`${SERVER_URL}/api/metrics/timeseries?range=${range}`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/metrics/timeseries?range=${range}`, {
     headers: headers(),
     credentials: 'include',
   });

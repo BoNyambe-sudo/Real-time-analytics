@@ -6,7 +6,7 @@ import { z } from 'zod';
 const timeseriesQuerySchema = z.object({ range: z.enum(['1h', '24h', '7d']).default('24h') });
 
 @UseGuards(AuthGuard)
-@Controller('api/metrics')
+@Controller('metrics')
 export class MetricsController {
   constructor(private readonly metricsService: MetricsService) {}
 

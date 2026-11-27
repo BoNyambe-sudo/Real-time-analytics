@@ -80,7 +80,7 @@ export function useSocket(): {
     socket = io(serverUrl, {
       path: '/socket.io',
       transports: ['polling', 'websocket'],
-      withCredentials: false,
+      withCredentials: true,
       query: { token },
       reconnection: false, // We handle reconnection manually
     });

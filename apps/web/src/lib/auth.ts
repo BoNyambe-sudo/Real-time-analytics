@@ -31,7 +31,7 @@ const nextAuthConfig = {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) throw new Error('Invalid credentials');
 
-        const res = await fetch(`${process.env.SERVER_URL}/api/auth/login`, {
+        const res = await fetch(`${process.env.SERVER_URL}/api/v1/auth/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(parsed.data),

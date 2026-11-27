@@ -3,7 +3,7 @@ import { EventLogService } from './event-log.service.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 
 @UseGuards(AuthGuard)
-@Controller('api/logs')
+@Controller('logs')
 export class EventLogController {
   constructor(private readonly eventLogService: EventLogService) {}
 

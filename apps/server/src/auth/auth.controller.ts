@@ -14,7 +14,7 @@ const registerSchema = z.object({
   password: z.string().min(8),
 });
 
-@Controller('api/auth')
+@Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 

@@ -1,13 +1,12 @@
 import { Injectable, Inject, OnModuleInit } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { ConfigService } from '@nestjs/config';
-import { Redis } from '@upstash/redis';
-import { REDIS_CLIENT } from './redis.tokens.js';
+import { REDIS_CLIENT, RedisClient } from './redis.tokens.js';
 
 @Injectable()
 export class RedisHealthService implements OnModuleInit {
   constructor(
-    @Inject(REDIS_CLIENT) private readonly redis: Redis | null,
+    @Inject(REDIS_CLIENT) private readonly redis: RedisClient | null,
     private readonly configService: ConfigService
   ) {}
 

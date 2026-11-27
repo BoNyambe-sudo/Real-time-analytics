@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { ThrottlerStorage } from '@nestjs/throttler';
-import { REDIS_CLIENT } from './redis.tokens.js';
-import { Redis } from '@upstash/redis';
+import { REDIS_CLIENT, RedisClient } from './redis.tokens.js';
+import { InMemoryThrottlerStorage } from './in-memory-throttler-storage.js';
 
 export interface ThrottlerStorageRecord {
   totalHits: number;
@@ -12,7 +12,11 @@ export interface ThrottlerStorageRecord {
 
 @Injectable()
 export class UpstashThrottlerStorage implements ThrottlerStorage {
-  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis | null) {}
+  private readonly fallback: InMemoryThrottlerStorage;
+
+  constructor(@Inject(REDIS_CLIENT) private readonly redis: RedisClient | null) {
+    this.fallback = new InMemoryThrottlerStorage();
+  }
 
   async increment(
     key: string,
@@ -22,16 +26,17 @@ export class UpstashThrottlerStorage implements ThrottlerStorage {
     throttlerName: string
   ): Promise<ThrottlerStorageRecord> {
     if (!this.redis) {
-      return this.fallbackIncrement(key, ttl, limit, blockDuration, throttlerName);
+      return this.fallback.increment(key, ttl, limit, blockDuration, throttlerName);
     }
 
     const now = Date.now();
     const ttlSec = Math.ceil(ttl / 1000);
     const blockSec = Math.ceil(blockDuration / 1000);
     const redisKey = `throttle:${throttlerName}:${key}`;
+    const member = `${now}-${Math.random()}`;
 
     const multi = this.redis.multi();
-    multi.zadd(redisKey, { score: now, member: `${now}-${Math.random()}` });
+    multi.zadd(redisKey, now, member);
     multi.expire(redisKey, ttlSec + blockSec);
     multi.zremrangebyscore(redisKey, 0, now - ttl);
     await multi.exec();
@@ -44,20 +49,5 @@ export class UpstashThrottlerStorage implements ThrottlerStorage {
     const timeToBlockExpire = isBlocked ? blockSec : 0;
 
     return { totalHits, timeToExpire, isBlocked, timeToBlockExpire };
-  }
-
-  private fallbackIncrement(
-    key: string,
-    ttl: number,
-    _limit: number,
-    _blockDuration: number,
-    _throttlerName: string
-  ): ThrottlerStorageRecord {
-    return {
-      totalHits: 0,
-      timeToExpire: Math.ceil(ttl / 1000),
-      isBlocked: false,
-      timeToBlockExpire: 0,
-    };
   }
 }

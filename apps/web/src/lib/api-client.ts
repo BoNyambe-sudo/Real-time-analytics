@@ -12,26 +12,27 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const apiClient = {
   metrics: {
-    summary: () => request<any>('/api/metrics/summary'),
-    timeseries: (range: string) => request<any>(`/api/metrics/timeseries?range=${range}`),
+    summary: () => request<any>('/api/v1/metrics/summary'),
+    timeseries: (range: string) => request<any>(`/api/v1/metrics/timeseries?range=${range}`),
   },
-  logs: (params: URLSearchParams) => request<any>(`/api/logs?${params.toString()}`),
+  logs: (params: URLSearchParams) => request<any>(`/api/v1/logs?${params.toString()}`),
   alerts: {
-    list: () => request<any[]>('/api/alerts'),
+    list: () => request<any[]>('/api/v1/alerts'),
     acknowledge: (id: string) =>
-      request<any>(`/api/alerts/${id}/acknowledge`, {
+      request<any>(`/api/v1/alerts/${id}/acknowledge`, {
         method: 'PATCH',
         body: JSON.stringify({ id }),
       }),
   },
   apiKeys: {
-    list: () => request<any[]>('/api/api-keys'),
+    list: () => request<any[]>('/api/v1/api-keys'),
     create: (data: { name: string; expiresAt?: string }) =>
-      request<any>('/api/api-keys', {
+      request<any>('/api/v1/api-keys', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
-    revoke: (id: string) => request<any>(`/api/api-keys/${id}`, { method: 'DELETE' }),
-    regenerate: (id: string) => request<any>(`/api/api-keys/${id}/regenerate`, { method: 'PATCH' }),
+    revoke: (id: string) => request<any>(`/api/v1/api-keys/${id}`, { method: 'DELETE' }),
+    regenerate: (id: string) =>
+      request<any>(`/api/v1/api-keys/${id}/regenerate`, { method: 'PATCH' }),
   },
 };

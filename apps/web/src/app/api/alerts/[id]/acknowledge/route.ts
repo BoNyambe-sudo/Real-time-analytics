@@ -16,7 +16,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const { id } = await params;
   const body = await req.json();
-  const res = await fetch(`${SERVER_URL}/api/alerts/${id}/acknowledge`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/alerts/${id}/acknowledge`, {
     method: 'PATCH',
     headers: headers(),
     credentials: 'include',

@@ -29,7 +29,7 @@ export async function GET(req: Request) {
     return NextResponse.json(cached.data);
   }
 
-  const res = await fetch(`${SERVER_URL}/api/metrics/summary`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/metrics/summary`, {
     headers: headers(),
     credentials: 'include',
   });

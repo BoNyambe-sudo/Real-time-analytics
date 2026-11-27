@@ -11,7 +11,7 @@ async function getHeaders(req: Request): Promise<Record<string, string>> {
   // Try to use user's default API key first
   if (session?.user?.orgId) {
     try {
-      const res = await fetch(`${SERVER_URL}/api/api-keys/default`, {
+      const res = await fetch(`${SERVER_URL}/api/v1/api-keys/default`, {
         headers: { 'Content-Type': 'application/json', 'x-api-key': BFF_API_KEY },
         credentials: 'include',
       });
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
   if (!session?.user?.orgId) return new NextResponse('Unauthorized', { status: 401 });
 
   const headers = await getHeaders(req);
-  const res = await fetch(`${SERVER_URL}/api/api-keys`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/api-keys`, {
     headers,
     credentials: 'include',
   });
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
 
   const body = await req.json();
   const headers = await getHeaders(req);
-  const res = await fetch(`${SERVER_URL}/api/api-keys`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/api-keys`, {
     method: 'POST',
     headers,
     credentials: 'include',
@@ -74,7 +74,7 @@ export async function DELETE(req: Request) {
   if (!id) return new NextResponse('Missing id', { status: 400 });
 
   const headers = await getHeaders(req);
-  const res = await fetch(`${SERVER_URL}/api/api-keys/${id}`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/api-keys/${id}`, {
     method: 'DELETE',
     headers,
     credentials: 'include',
@@ -93,7 +93,7 @@ export async function PATCH(req: Request) {
   if (!id) return new NextResponse('Missing id', { status: 400 });
 
   const headers = await getHeaders(req);
-  const res = await fetch(`${SERVER_URL}/api/api-keys/${id}/regenerate`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/api-keys/${id}/regenerate`, {
     method: 'PATCH',
     headers,
     credentials: 'include',

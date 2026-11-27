@@ -14,7 +14,7 @@ export interface AlertDoc {
 
 @Injectable()
 export class AlertService {
-  private readonly ALERT_COOLDOWN_MS = 5 * 60 * 1000;
+  private readonly ALERT_COOLDOWN_MS = parseInt(process.env.ALERT_COOLDOWN_MS || '300000', 10);
 
   async evaluate(orgId: string, metric: { errorRate: number; ts: Date }): Promise<AlertDoc | null> {
     if (metric.errorRate <= 5) return null;

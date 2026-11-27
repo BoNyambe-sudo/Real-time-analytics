@@ -6,7 +6,7 @@ import { z } from 'zod';
 const acknowledgeSchema = z.object({ id: z.string() });
 
 @UseGuards(AuthGuard)
-@Controller('api/alerts')
+@Controller('alerts')
 export class AlertController {
   constructor(private readonly alertService: AlertService) {}
 

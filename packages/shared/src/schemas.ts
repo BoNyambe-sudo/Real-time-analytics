@@ -79,6 +79,10 @@ export const acknowledgeAlertSchema = z.object({
   id: z.string(),
 });
 
+export const socketJoinOrgSchema = z.object({
+  orgId: z.string().min(1),
+});
+
 export type OrganizationInput = z.infer<typeof organizationSchema>;
 export type UserInput = z.infer<typeof userSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

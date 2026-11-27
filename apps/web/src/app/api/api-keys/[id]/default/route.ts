@@ -9,7 +9,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!session?.user?.orgId) return new NextResponse('Unauthorized', { status: 401 });
 
   const { id } = await params;
-  const res = await fetch(`${SERVER_URL}/api/api-keys/${id}/default`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/api-keys/${id}/default`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', 'x-api-key': BFF_API_KEY },
     credentials: 'include',

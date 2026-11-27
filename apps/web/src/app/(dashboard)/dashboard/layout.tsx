@@ -29,6 +29,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { RealtimeProvider } from '@/components/RealtimeProvider';
+import { ErrorBoundary } from '@/components/error-boundary';
 
 const navigation = [
   { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -140,7 +141,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <RealtimeProvider>
       <SidebarProvider defaultOpen={true} collapsible="icon">
-        <DashboardInner pathname={pathname}>{children}</DashboardInner>
+        <DashboardInner pathname={pathname}>
+          <ErrorBoundary>{children}</ErrorBoundary>
+        </DashboardInner>
       </SidebarProvider>
     </RealtimeProvider>
   );

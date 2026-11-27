@@ -2,12 +2,14 @@ import { Controller, Get, Inject } from '@nestjs/common';
 import { RedisHealthService } from '../redis/redis-health.service.js';
 import { REDIS_CLIENT } from '../redis/redis.tokens.js';
 import { Redis } from '@upstash/redis';
+import { MetricsGateway } from '../gateway/metrics.gateway.js';
 
 @Controller('health')
 export class HealthController {
   constructor(
     private readonly redisHealthService: RedisHealthService,
-    @Inject(REDIS_CLIENT) private readonly redis: Redis | null
+    @Inject(REDIS_CLIENT) private readonly redis: Redis | null,
+    private readonly metricsGateway: MetricsGateway
   ) {}
 
   @Get()
@@ -29,11 +31,20 @@ export class HealthController {
     };
   }
 
+  @Get('websocket')
+  async websocketHealth() {
+    const stats = this.metricsGateway.getConnectionStats();
+    return {
+      configured: true,
+      ...stats,
+    };
+  }
+
   @Get('ready')
   async readiness() {
     const redisHealth = await this.redisHealthService.healthCheck();
+    const socketStats = this.metricsGateway.getConnectionStats();
 
-    // Consider ready if Redis is healthy or not configured
     const ready = redisHealth.status !== 'unhealthy';
 
     return {
@@ -42,6 +53,10 @@ export class HealthController {
         redis: {
           configured: !!this.redis,
           status: redisHealth.status,
+        },
+        websocket: {
+          configured: true,
+          connections: socketStats.connections,
         },
       },
     };

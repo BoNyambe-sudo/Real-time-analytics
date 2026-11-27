@@ -1,42 +1,58 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { MetricModel } from '../schemas/metric.schema.js';
-import { REDIS_CLIENT } from '../redis/redis.tokens.js';
-import { Redis } from '@upstash/redis';
+import { REDIS_CLIENT, RedisClient } from '../redis/redis.tokens.js';
 
 const CACHE_TTL = 5;
 const CACHE_PREFIX = 'metrics:summary:';
 
+export interface MetricSummary {
+  totalRevenue: number;
+  activeUsers: number;
+  errorRate: number;
+  latencyMs: number;
+}
+
+interface MetricDoc {
+  activeUsers: number;
+  requestsPerSec: number;
+  revenue: number;
+  errorRate: number;
+  latencyMs: number;
+}
+
 @Injectable()
 export class MetricsService {
-  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis | null) {}
+  constructor(@Inject(REDIS_CLIENT) private readonly redis: RedisClient | null) {}
 
-  async getSummary(orgId: string) {
-    if (!this.redis) {
-      const since = new Date(Date.now() - 60 * 60 * 1000);
-      const docs = await MetricModel.find({ orgId, ts: { $gte: since } })
-        .sort({ ts: 1 })
-        .lean();
-      if (docs.length === 0) {
-        return { totalRevenue: 0, activeUsers: 0, errorRate: 0, latencyMs: 0 };
-      }
-      const latest = docs[docs.length - 1];
-      const totalRevenue = docs.reduce((sum, d) => sum + d.revenue, 0);
-      const avgErrorRate = docs.reduce((sum, d) => sum + d.errorRate, 0) / docs.length;
-      const avgLatency = docs.reduce((sum, d) => sum + d.latencyMs, 0) / docs.length;
-      return {
-        totalRevenue,
-        activeUsers: latest.activeUsers,
-        errorRate: Math.round(avgErrorRate * 100) / 100,
-        latencyMs: Math.round(avgLatency),
-      };
-    }
-
+  async getSummary(orgId: string): Promise<MetricSummary> {
     const cacheKey = `${CACHE_PREFIX}${orgId}`;
-    const cached = await this.redis.get(cacheKey);
-    if (cached) {
-      return JSON.parse(cached as string);
+
+    // Cache is best-effort: never let a Redis outage fail the request.
+    if (this.redis) {
+      try {
+        const cached = await this.redis.get(cacheKey);
+        if (cached) {
+          return JSON.parse(cached as string);
+        }
+      } catch {
+        // ignore cache read errors and fall through to compute
+      }
     }
 
+    const summary = await this.computeSummary(orgId);
+
+    if (this.redis) {
+      try {
+        await this.redis.setex(cacheKey, CACHE_TTL, JSON.stringify(summary));
+      } catch {
+        // ignore cache write errors
+      }
+    }
+
+    return summary;
+  }
+
+  private async computeSummary(orgId: string): Promise<MetricSummary> {
     const since = new Date(Date.now() - 60 * 60 * 1000);
     const docs = await MetricModel.find({ orgId, ts: { $gte: since } })
       .sort({ ts: 1 })
@@ -46,20 +62,17 @@ export class MetricsService {
       return { totalRevenue: 0, activeUsers: 0, errorRate: 0, latencyMs: 0 };
     }
 
-    const latest = docs[docs.length - 1];
+    const latest = docs[docs.length - 1] as MetricDoc;
     const totalRevenue = docs.reduce((sum, d) => sum + d.revenue, 0);
     const avgErrorRate = docs.reduce((sum, d) => sum + d.errorRate, 0) / docs.length;
     const avgLatency = docs.reduce((sum, d) => sum + d.latencyMs, 0) / docs.length;
 
-    const summary = {
+    return {
       totalRevenue,
       activeUsers: latest.activeUsers,
       errorRate: Math.round(avgErrorRate * 100) / 100,
       latencyMs: Math.round(avgLatency),
     };
-
-    await this.redis.setex(cacheKey, CACHE_TTL, JSON.stringify(summary));
-    return summary;
   }
 
   async getTimeseries(orgId: string, range: '1h' | '24h' | '7d') {

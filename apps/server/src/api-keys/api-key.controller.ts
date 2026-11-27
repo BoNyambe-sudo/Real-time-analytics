@@ -9,7 +9,7 @@ const createApiKeySchema = z.object({
 });
 
 @UseGuards(AuthGuard)
-@Controller('api/api-keys')
+@Controller('api-keys')
 export class ApiKeyController {
   constructor(private readonly apiKeyService: ApiKeyService) {}
 

@@ -43,7 +43,7 @@ export class MetricsSimulationService {
     }
   }
 
-  @Cron('*/2 * * * * *')
+  @Cron(process.env.METRICS_CRON_SCHEDULE || '*/2 * * * * *')
   async generateMetrics() {
     if (this.orgs.length === 0) return;
 

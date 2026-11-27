@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const session = await auth();
   if (!session?.user?.orgId) return new NextResponse('Unauthorized', { status: 401 });
 
-  const res = await fetch(`${SERVER_URL}/api/alerts`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/alerts`, {
     headers: headers(),
     credentials: 'include',
   });

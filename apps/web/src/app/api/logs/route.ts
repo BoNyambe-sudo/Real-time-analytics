@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   if (!session?.user?.orgId) return new NextResponse('Unauthorized', { status: 401 });
 
   const { searchParams } = new URL(req.url);
-  const res = await fetch(`${SERVER_URL}/api/logs?${searchParams.toString()}`, {
+  const res = await fetch(`${SERVER_URL}/api/v1/logs?${searchParams.toString()}`, {
     headers: headers(),
     credentials: 'include',
   });
