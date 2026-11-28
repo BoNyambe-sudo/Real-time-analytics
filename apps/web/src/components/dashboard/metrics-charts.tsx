@@ -13,7 +13,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
 } from 'recharts';
 import { useRealtimeStore } from '@/stores/useRealtimeStore';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, ReactNode, ErrorInfo, Component } from 'react';
+import { ReactNode, ErrorInfo, Component } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -49,6 +49,9 @@ export class ErrorBoundary extends Component<Props, State> {
 export function errorBoundary({
   children,
   fallback,
-}: { children: ReactNode; fallback?: ReactNode }) {
+}: {
+  children: ReactNode;
+  fallback?: ReactNode;
+}) {
   return <ErrorBoundary fallback={fallback}>{children}</ErrorBoundary>;
 }

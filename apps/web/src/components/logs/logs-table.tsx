@@ -1,7 +1,7 @@
 'use client';
 
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   Table,
@@ -17,7 +17,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search, Filter, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { cn } from '@/lib/utils';
 
 const LEVEL_COLORS: Record<string, string> = {
   info: 'bg-blue-500/20 text-blue-400 border-blue-500/30',

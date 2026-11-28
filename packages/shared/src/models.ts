@@ -20,4 +20,5 @@ const OrganizationSchema = new mongoose.Schema(
 );
 
 export const UserModel = mongoose.models.User ?? mongoose.model('User', UserSchema);
-export const OrganizationModel = mongoose.models.Organization ?? mongoose.model('Organization', OrganizationSchema);
+export const OrganizationModel =
+  mongoose.models.Organization ?? mongoose.model('Organization', OrganizationSchema);

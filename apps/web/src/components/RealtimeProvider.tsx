@@ -6,7 +6,7 @@ import { useSession } from 'next-auth/react';
 
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
-  const { connect, disconnect, joinOrg } = useSocket();
+  const { connect, joinOrg } = useSocket();
 
   useEffect(() => {
     if (status === 'loading') return;

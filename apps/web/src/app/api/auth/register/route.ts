@@ -39,11 +39,14 @@ export async function POST(req: Request) {
     role: 'viewer',
   });
 
-  return NextResponse.json({
-    id: user._id.toString(),
-    name: user.name,
-    email: user.email,
-    orgId: user.orgId.toString(),
-    role: user.role,
-  }, { status: 201 });
+  return NextResponse.json(
+    {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      orgId: user.orgId.toString(),
+      role: user.role,
+    },
+    { status: 201 }
+  );
 }

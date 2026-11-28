@@ -7,7 +7,6 @@ const authMiddleware = auth((req: NextAuthRequest) => {
   const isOnDashboard = req.nextUrl.pathname.startsWith('/dashboard');
   const isOnSettings = req.nextUrl.pathname.startsWith('/settings');
   const isOnLogin = req.nextUrl.pathname.startsWith('/login');
-  const isOnApiAuth = req.nextUrl.pathname.startsWith('/api/auth');
 
   if (isOnDashboard || isOnSettings) {
     if (!isLoggedIn) {

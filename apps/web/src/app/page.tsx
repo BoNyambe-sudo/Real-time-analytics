@@ -115,7 +115,7 @@ async function Header() {
 }
 
 export default async function Home() {
-  const session = await auth();
+  await auth();
 
   return (
     <div className="min-h-screen bg-background text-foreground">

@@ -22,11 +22,7 @@ export function AlertList() {
   const queryClient = useQueryClient();
   const [acknowledgingId, setAcknowledgingId] = useState<string | null>(null);
 
-  const {
-    data: alerts = [],
-    isLoading,
-    refetch,
-  } = useQuery<Alert[]>({
+  const { data: alerts = [], isLoading } = useQuery<Alert[]>({
     queryKey: ['alerts'],
     queryFn: async () => {
       const res = await fetch('/api/alerts', { credentials: 'include' });
