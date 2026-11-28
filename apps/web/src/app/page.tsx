@@ -9,7 +9,6 @@ import {
   Users,
   ArrowRight,
   Terminal,
-  Bell,
   Database,
   Globe,
   CheckCircle2,
@@ -372,6 +371,17 @@ export default async function Home() {
           </div>
           <div className="pt-8 border-t text-center text-sm text-muted-foreground">
             <p>© {new Date().getFullYear()} Analytics. All rights reserved.</p>
+            <p className="mt-2">
+              Developed by{' '}
+              <a
+                href="https://www.bonyambe.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                Bo Nyambe
+              </a>
+            </p>
           </div>
         </div>
       </footer>

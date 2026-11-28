@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 
 function SignupForm() {
   const router = useRouter();
@@ -19,20 +20,18 @@ function SignupForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      toast.error('Passwords do not match');
       return;
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters');
+      toast.error('Password must be at least 8 characters');
       return;
     }
 
@@ -48,7 +47,7 @@ function SignupForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || 'Registration failed');
+        toast.error(data.message || 'Registration failed');
         return;
       }
 
@@ -61,13 +60,16 @@ function SignupForm() {
       });
 
       if (signInRes?.error) {
-        setError(signInRes.error);
+        const errorMessages: Record<string, string> = {
+          CredentialsSignin: 'Invalid email or password',
+        };
+        toast.error(errorMessages[signInRes.error] || signInRes.error);
       } else if (signInRes?.ok) {
         router.push(callbackUrl);
         router.refresh();
       }
-    } catch {
-      setError('An error occurred');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setLoading(false);
     }
@@ -82,7 +84,6 @@ function SignupForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <div className="text-sm text-destructive text-center">{error}</div>}
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
               <Input

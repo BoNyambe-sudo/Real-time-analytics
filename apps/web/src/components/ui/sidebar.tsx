@@ -2,11 +2,10 @@
 
 import * as React from 'react';
 import { cn } from '@/lib/utils';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slot } from '@radix-ui/react-slot';
 
-interface SidebarProps {
+export interface SidebarProps {
   children: React.ReactNode;
   className?: string;
   collapsible?: 'none' | 'icon';
@@ -14,7 +13,7 @@ interface SidebarProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-interface SidebarProviderProps {
+export interface SidebarProviderProps {
   children: React.ReactNode;
   defaultOpen?: boolean;
   collapsible?: 'none' | 'icon';

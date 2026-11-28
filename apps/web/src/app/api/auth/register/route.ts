@@ -1,22 +1,49 @@
 import { NextResponse } from 'next/server';
-
-const SERVER_URL = process.env.SERVER_URL || 'http://localhost:4000';
-const BFF_API_KEY = process.env.BFF_API_KEY || '';
-
-function headers(): Record<string, string> {
-  const h: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (BFF_API_KEY) h['x-api-key'] = BFF_API_KEY;
-  return h;
-}
+import { getMongoConnection } from '@realtime/shared';
+import { UserModel, OrganizationModel } from '@realtime/shared';
+import bcrypt from 'bcrypt';
 
 export async function POST(req: Request) {
   const body = await req.json();
-  const res = await fetch(`${SERVER_URL}/api/v1/auth/register`, {
-    method: 'POST',
-    headers: headers(),
-    body: JSON.stringify(body),
+  const { name, email, password } = body;
+
+  if (!name || !email || !password) {
+    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+  }
+
+  if (password.length < 8) {
+    return NextResponse.json({ error: 'Password must be at least 8 characters' }, { status: 400 });
+  }
+
+  await getMongoConnection();
+  const User = UserModel;
+  const Organization = OrganizationModel;
+
+  const existingUser = await User.findOne({ email: email.toLowerCase() });
+  if (existingUser) {
+    return NextResponse.json({ error: 'Email already registered' }, { status: 409 });
+  }
+
+  // Create or get default organization
+  let org = await Organization.findOne({ slug: 'default' });
+  if (!org) {
+    org = await Organization.create({ name: 'Default Organization', slug: 'default' });
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  const user = await User.create({
+    name,
+    email: email.toLowerCase(),
+    passwordHash,
+    orgId: org._id,
+    role: 'viewer',
   });
 
-  const data = await res.json();
-  return NextResponse.json(data, { status: res.status });
+  return NextResponse.json({
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    orgId: user.orgId.toString(),
+    role: user.role,
+  }, { status: 201 });
 }

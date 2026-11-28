@@ -1,0 +1,22 @@
+{
+  "$schema": "https://oxc.rs/files/oxlintrc.json",
+  "extends": ["recommended"],
+  "ignorePatterns": ["dist/", "node_modules/"],
+  "rules": {
+    "typescript": {
+      "no-unused-vars": "warn",
+      "no-explicit-any": "warn"
+    }
+  },
+  "overrides": [
+    {
+      "files": ["**/*.ts"],
+      "parserOptions": {
+        "project": "./tsconfig.json",
+        "tsconfigRootDir": ".",
+        "ecmaVersion": 2022,
+        "sourceType": "module"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 
 function LoginForm() {
   const router = useRouter();
@@ -17,12 +18,28 @@ function LoginForm() {
   const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Show error from NextAuth redirect (e.g., after failed sign-in)
+  useEffect(() => {
+    const error = searchParams.get('error');
+    if (error) {
+      const errorMessages: Record<string, string> = {
+        CredentialsSignin: 'Invalid email or password',
+        OAuthSignin: 'Error starting authentication',
+        OAuthCallback: 'Error completing authentication',
+        OAuthCreateAccount: 'Could not create account',
+        EmailCreateAccount: 'Could not create account',
+        Callback: 'Error in authentication callback',
+        EmailSignin: 'Error sending email',
+        Default: 'An error occurred during sign in',
+      };
+      toast.error(errorMessages[error] || 'Invalid email or password');
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
 
     try {
@@ -33,13 +50,17 @@ function LoginForm() {
         callbackUrl,
       });
       if (res?.error) {
-        setError(res.error);
+        // Map NextAuth error codes to user-friendly messages
+        const errorMessages: Record<string, string> = {
+          CredentialsSignin: 'Invalid email or password',
+        };
+        toast.error(errorMessages[res.error] || res.error);
       } else if (res?.ok) {
         router.push(callbackUrl);
         router.refresh();
       }
-    } catch {
-      setError('An error occurred');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setLoading(false);
     }
@@ -54,7 +75,6 @@ function LoginForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <div className="text-sm text-destructive text-center">{error}</div>}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input

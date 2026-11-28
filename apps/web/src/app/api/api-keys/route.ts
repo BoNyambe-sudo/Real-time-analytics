@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 const SERVER_URL = process.env.SERVER_URL || 'http://localhost:4000';
 const BFF_API_KEY = process.env.BFF_API_KEY || '';
 
-async function getHeaders(req: Request): Promise<Record<string, string>> {
+async function getHeaders(_req: Request): Promise<Record<string, string>> {
   const session = await auth();
   const h: Record<string, string> = { 'Content-Type': 'application/json' };
 

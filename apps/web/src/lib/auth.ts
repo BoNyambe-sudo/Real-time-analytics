@@ -1,14 +1,23 @@
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
+import { MongoDBAdapter } from '@auth/mongodb-adapter';
 import type { NextAuthResult } from 'next-auth';
 import { loginSchema } from '@realtime/shared';
 import type { Session, User } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
+import { getMongoConnection, getMongoClient } from '@realtime/shared';
+import { UserModel } from '@realtime/shared';
+import bcrypt from 'bcrypt';
 
 const nextAuthConfig = {
   trustHost: true,
   secret: process.env.AUTH_SECRET,
   session: { strategy: 'jwt' as const },
+  adapter: MongoDBAdapter(await getMongoClient()),
+  pages: {
+    signIn: '/login',
+    error: '/login',
+  },
   cookies: {
     sessionToken: {
       name:
@@ -29,17 +38,24 @@ const nextAuthConfig = {
       credentials: { email: {}, password: {} },
       async authorize(credentials) {
         const parsed = loginSchema.safeParse(credentials);
-        if (!parsed.success) throw new Error('Invalid credentials');
+        if (!parsed.success) return null;
 
-        const res = await fetch(`${process.env.SERVER_URL}/api/v1/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(parsed.data),
-        });
+        await getMongoConnection();
+        const User = UserModel;
 
-        if (!res.ok) return null;
-        const user = await res.json();
-        return user;
+        const user = await User.findOne({ email: parsed.data.email.toLowerCase() }).lean();
+        if (!user) return null;
+
+        const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
+        if (!valid) return null;
+
+        return {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          orgId: user.orgId.toString(),
+          role: user.role,
+        };
       },
     }),
   ],

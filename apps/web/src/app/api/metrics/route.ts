@@ -16,7 +16,7 @@ function headers(): Record<string, string> {
   return h;
 }
 
-export async function GET(req: Request) {
+export async function GET(_req: Request) {
   const session = await auth();
   if (!session?.user?.orgId) return new NextResponse('Unauthorized - no session', { status: 401 });
 

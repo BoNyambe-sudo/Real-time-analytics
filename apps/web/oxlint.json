@@ -1,0 +1,29 @@
+{
+  "$schema": "https://oxc.rs/files/oxlintrc.json",
+  "extends": ["recommended"],
+  "ignorePatterns": [".next/", "node_modules/", "dist/", "*.config.*"],
+  "rules": {
+    "react": {
+      "react-in-jsx-scope": "off",
+      "prop-types": "off"
+    },
+    "typescript": {
+      "no-unused-vars": "warn",
+      "no-explicit-any": "warn"
+    }
+  },
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx}"],
+      "parserOptions": {
+        "project": "./tsconfig.json",
+        "tsconfigRootDir": ".",
+        "ecmaVersion": 2022,
+        "sourceType": "module"
+      },
+      "settings": {
+        "react": { "version": "19" }
+      }
+    }
+  ]
+}
